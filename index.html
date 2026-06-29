@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alexion Innovation Platform — Toolkit</title>
+<style>
+  :root{
+    --purple-50:#EEEDFE; --purple-600:#534AB7; --purple-800:#3C3489; --purple-900:#26215C;
+    --teal-50:#E1F5EE; --teal-600:#0F6E56; --teal-800:#085041;
+    --coral-50:#FAECE7; --coral-600:#993C1D; --coral-800:#712B13;
+    --blue-50:#E6F1FB; --blue-600:#185FA5; --blue-800:#0C447C;
+    --green-50:#EAF3DE; --green-600:#3B6D11; --green-800:#27500A;
+    --gray-50:#F1EFE8; --gray-100:#D3D1C7; --gray-400:#888780; --gray-600:#5F5E5A; --gray-800:#444441;
+    --ink:#1C1B1A;
+    --paper:#FCFBF8;
+    --line:#E4E1D8;
+    --serif: "Source Serif Pro", Georgia, "Times New Roman", serif;
+    --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+
+  .topbar{
+    position: sticky; top:0; z-index:50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding: 18px 32px;
+    display:flex; align-items:center; justify-content:space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .brand{ display:flex; align-items:baseline; gap:10px; }
+  .brand-mark{ font-family: var(--serif); font-weight: 700; font-size: 22px; letter-spacing: -0.01em; }
+  .brand-sub{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--gray-600); font-weight: 500; }
+  .topnav{ display:flex; gap: 4px; flex-wrap: wrap; }
+  .topnav button{
+    font-family: var(--sans); font-size: 13px; font-weight: 500; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid transparent; background: transparent;
+    color: var(--gray-600); cursor: pointer; transition: all .15s ease;
+  }
+  .topnav button:hover{ color: var(--ink); border-color: var(--line); }
+  .topnav button.active{ background: var(--ink); color: var(--paper); }
+
+  .hero{ padding: 56px 32px 40px; max-width: 980px; margin: 0 auto; }
+  .eyebrow{ font-size: 12px; text-transform: uppercase; letter-spacing: 0.18em; color: var(--gray-600); font-weight: 600; margin-bottom: 14px; }
+  h1.hero-title{
+    font-family: var(--serif); font-size: clamp(32px, 5vw, 52px); line-height: 1.08;
+    font-weight: 700; margin: 0 0 18px; letter-spacing: -0.01em; max-width: 16ch;
+  }
+  .hero-desc{ font-size: 16px; color: var(--gray-600); max-width: 56ch; margin: 0 0 36px; }
+
+  .router{ border: 1px solid var(--line); border-radius: 4px; padding: 28px; background: #fff; }
+  .router-q{ font-family: var(--serif); font-size: 19px; font-weight: 700; margin: 0 0 4px; }
+  .router-hint{ font-size: 13px; color: var(--gray-600); margin: 0 0 22px; }
+  .router-options{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px){ .router-options{ grid-template-columns: 1fr; } }
+
+  .router-card{
+    text-align:left; border: 1px solid var(--line); border-radius: 4px; padding: 20px;
+    background: var(--paper); cursor:pointer; transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    position: relative; overflow: hidden;
+  }
+  .router-card::before{ content:""; position:absolute; left:0; top:0; bottom:0; width: 4px; }
+  .router-card.discovery::before{ background: var(--purple-600); }
+  .router-card.validation::before{ background: var(--green-600); }
+  .router-card:hover{ border-color: var(--ink); transform: translateY(-2px); }
+  .router-card .stage-num{ font-family: var(--mono); font-size: 12px; color: var(--gray-400); margin-bottom: 8px; display:block; }
+  .router-card h3{ font-family: var(--serif); font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .router-card p{ font-size: 13px; color: var(--gray-600); margin: 0; }
+
+  .controls{ max-width: 980px; margin: 0 auto; padding: 0 32px 8px; }
+  .search-row{ display:flex; gap: 10px; flex-wrap: wrap; align-items:center; margin-bottom: 18px; }
+  .search-input{
+    flex: 1 1 260px; font-family: var(--sans); font-size: 14px; padding: 11px 16px;
+    border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink);
+  }
+  .search-input:focus{ outline: 2px solid var(--purple-600); outline-offset: 1px; }
+
+  .pill-group{ display:flex; gap:8px; flex-wrap:wrap; }
+  .pill{
+    font-family: var(--sans); font-size: 12px; font-weight: 500; padding: 8px 14px;
+    border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--gray-600);
+    cursor:pointer; transition: all .15s ease; white-space: nowrap;
+  }
+  .pill:hover{ border-color: var(--ink); color: var(--ink); }
+  .pill.active{ background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+  .stage-section{ max-width: 980px; margin: 0 auto; padding: 28px 32px 64px; scroll-margin-top: 90px; }
+  .stage-header{
+    display:flex; align-items:flex-end; justify-content:space-between; gap: 16px; flex-wrap:wrap;
+    border-bottom: 2px solid var(--ink); padding-bottom: 14px; margin-bottom: 28px;
+  }
+  .stage-header .label{ font-family: var(--mono); font-size: 12px; color: var(--gray-600); letter-spacing: 0.06em; margin-bottom: 4px; display:block; }
+  .stage-header h2{ font-family: var(--serif); font-size: 30px; font-weight: 700; margin: 0; }
+  .stage-header .stage-goal{ font-size: 14px; color: var(--gray-600); max-width: 40ch; text-align: right; }
+  @media (max-width: 700px){
+    .stage-header{ flex-direction:column; align-items:flex-start; }
+    .stage-header .stage-goal{ text-align:left; }
+  }
+
+  .lane{ margin-bottom: 36px; }
+  .lane-header{ display:flex; align-items:center; gap: 10px; margin-bottom: 14px; }
+  .lane-icon{
+    width: 28px; height: 28px; border-radius: 6px; display:flex; align-items:center; justify-content:center;
+    font-size: 13px; font-weight: 700; flex-shrink:0;
+  }
+  .lane.internal .lane-icon{ background: var(--blue-50); color: var(--blue-800); }
+  .lane.external .lane-icon{ background: var(--coral-50); color: var(--coral-800); }
+  .lane-title{ font-size: 15px; font-weight: 700; margin:0; }
+  .lane-tag{ font-size: 11px; color: var(--gray-400); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .category{ margin-bottom: 18px; }
+  .category-title{
+    font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gray-600); margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  .tool-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .tool-card{
+    border: 1px solid var(--line); border-radius: 4px; background: #fff; padding: 14px 16px;
+    transition: border-color .15s ease, box-shadow .15s ease; cursor: pointer;
+  }
+  .tool-card:hover{ border-color: var(--ink); }
+  .tool-card.expanded{ border-color: var(--ink); grid-column: 1 / -1; }
+  .tool-card.hidden{ display:none; }
+  .tool-name{ font-size: 13.5px; font-weight: 700; margin: 0 0 4px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .tool-name-left{ display:flex; align-items:center; gap:6px; }
+  .expand-icon{
+    font-family: var(--mono); font-size: 12px; color: var(--gray-400); flex-shrink:0;
+    transition: transform .15s ease; display:inline-block;
+  }
+  .tool-card.expanded .expand-icon{ transform: rotate(45deg); }
+  .tool-detail{ display:none; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .tool-card.expanded .tool-detail{ display:block; }
+  .tool-detail-block{ margin-bottom: 14px; }
+  .tool-detail-block:last-child{ margin-bottom: 0; }
+  .tool-detail-label{
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gray-600); margin: 0 0 6px;
+  }
+  .tool-detail-text{ font-size: 13px; color: var(--ink); line-height: 1.65; margin: 0; }
+  .tool-detail-text + .tool-detail-text{ margin-top: 8px; }
+  .project-usage{ border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; margin-bottom: 8px; background: var(--gray-50); }
+  .project-usage:last-child{ margin-bottom: 0; }
+  .project-usage-name{ font-size: 12.5px; font-weight: 700; margin: 0 0 3px; font-family: var(--mono); }
+  .project-usage-text{ font-size: 12.5px; color: var(--gray-600); margin: 0; line-height: 1.55; }
+  .tool-desc{ font-size: 12.5px; color: var(--gray-600); margin: 0; line-height: 1.5; }
+
+  .tutorial-link{
+    display:inline-flex; align-items:center; gap: 6px; font-size: 12.5px; font-weight: 600;
+    color: var(--purple-600); text-decoration: none; border: 1px solid var(--purple-600);
+    border-radius: 4px; padding: 6px 12px; transition: all .15s ease;
+  }
+  .tutorial-link:hover{ background: var(--purple-600); color: #fff; }
+  .prompt-block{
+    background: var(--gray-50); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px;
+    margin-bottom: 8px; font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+    color: var(--ink); white-space: pre-wrap; position: relative;
+  }
+  .prompt-block:last-child{ margin-bottom: 0; }
+  .prompt-label{
+    font-family: var(--sans); font-size: 10px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--gray-600); margin: 0 0 6px;
+  }
+
+  .badge{
+    font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 2px 7px; border-radius: 999px; flex-shrink:0; white-space:nowrap;
+  }
+  .lane.internal .badge{ background: var(--blue-50); color: var(--blue-800); }
+  .lane.external .badge{ background: var(--coral-50); color: var(--coral-800); }
+
+  .empty-state{ text-align:center; padding: 48px 24px; color: var(--gray-400); font-size: 14px; border: 1px dashed var(--line); border-radius: 4px; }
+
+  .use-cases{ margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .use-cases-label{ font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gray-400); font-weight: 600; margin: 0 0 6px; }
+  .use-case-tags{ display:flex; flex-wrap:wrap; gap: 6px; }
+  .use-case-tag{
+    font-family: var(--mono); font-size: 10.5px; padding: 3px 8px; border-radius: 4px;
+    background: var(--gray-50); color: var(--gray-800); border: 1px solid var(--line); cursor: default;
+  }
+  a.use-case-tag--link{
+    cursor: pointer; text-decoration: none; background: var(--purple-50);
+    color: var(--purple-800); border-color: var(--purple-600); font-weight: 600;
+    display: inline-flex; align-items: center; gap: 4px; transition: all .12s ease;
+  }
+  a.use-case-tag--link:hover{ background: var(--purple-600); color: var(--paper); border-color: var(--purple-600); }
+  .project-usage-link{ color: var(--purple-800); text-decoration: underline; text-underline-offset: 2px; }
+  .project-usage-link:hover{ color: var(--purple-600); }
+  .external-section a.use-case-tag--link{ background: rgba(238,237,254,0.14); color: var(--paper); border-color: rgba(252,251,248,0.5); }
+  .external-section a.use-case-tag--link:hover{ background: var(--paper); color: var(--ink); }
+
+  .external-section{ background: var(--ink); color: var(--paper); }
+  .external-section .stage-header{ border-bottom-color: rgba(252,251,248,0.25); }
+  .external-section .stage-header h2{ color: var(--paper); }
+  .external-section .stage-header .label{ color: rgba(252,251,248,0.55); }
+  .external-section .stage-header .stage-goal{ color: rgba(252,251,248,0.65); }
+
+  .method-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .method-card{ border: 1px solid rgba(252,251,248,0.18); border-radius: 4px; padding: 18px; background: rgba(252,251,248,0.04); }
+  .method-name{ font-family: var(--serif); font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+  .method-method{ font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(252,251,248,0.5); margin: 0 0 10px; }
+  .method-desc{ font-size: 12.5px; line-height: 1.6; color: rgba(252,251,248,0.8); margin: 0 0 10px; }
+  .method-tools{ display:flex; flex-wrap:wrap; gap: 6px; }
+  .method-tool-tag{
+    font-family: var(--mono); font-size: 10px; padding: 3px 8px; border-radius: 4px;
+    background: rgba(252,251,248,0.1); color: var(--paper); border: 1px solid rgba(252,251,248,0.18);
+  }
+
+  footer{ border-top: 1px solid var(--line); padding: 28px 32px; text-align:center; font-size: 12px; color: var(--gray-400); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">Alexion Innovation</span>
+    <span class="brand-sub">Toolkit</span>
+  </div>
+  <nav class="topnav" aria-label="Stage navigation">
+    <button class="active" data-scroll="top">Start here</button>
+    <button data-scroll="discovery">Discovery</button>
+    <button data-scroll="validation">Validation</button>
+    <button data-scroll="cross-functional">Cross-functional</button>
+    <button data-scroll="how-others-test">How others test</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top">
+    <p class="eyebrow">Innovation Accelerator · Reference platform</p>
+    <h1 class="hero-title">Find the right tool for where your project is right now.</h1>
+    <p class="hero-desc">A working toolkit for anyone at Alexion testing an idea — internal Microsoft/AZ-licensed tools, external tools, and cross-functional support resources, organized by stage, category, and what each one is actually for.</p>
+
+    <div class="router">
+      <p class="router-q">In what stage of testing are you?</p>
+      <p class="router-hint">Pick a stage to jump straight to its toolkit.</p>
+      <div class="router-options">
+        <button class="router-card discovery" data-scroll="discovery">
+          <span class="stage-num">Stage 1</span>
+          <h3>Discovery</h3>
+          <p>Validating the problem, desirability, and message. No MVP yet — research, prototypes, fake doors.</p>
+        </button>
+        <button class="router-card validation" data-scroll="validation">
+          <span class="stage-num">Stage 2</span>
+          <h3>Validation</h3>
+          <p>Testing a real solution or MVP with users and measuring results — pilots, analytics, compliance.</p>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="search-row">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search tools — e.g. Figma, Claude, Miro, prototype..." aria-label="Search tools">
+    </div>
+    <div class="search-row" style="margin-bottom:32px;">
+      <div class="pill-group" id="typeFilters">
+        <button class="pill active" data-type="all">All tools</button>
+        <button class="pill" data-type="internal">Internal (Microsoft / AZ)</button>
+        <button class="pill" data-type="external">External</button>
+        <button class="pill" data-type="resource">Cross-functional resources</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAGE 1: DISCOVERY ============ -->
+  <section class="stage-section" id="discovery">
+    <div class="stage-header">
+      <div>
+        <span class="label">Stage 1</span>
+        <h2>Discovery</h2>
+      </div>
+      <p class="stage-goal">Validate problem, desirability, and message.</p>
+    </div>
+
+    <div class="lane internal" data-stage="discovery" data-type="internal">
+      <div class="lane-header">
+        <div class="lane-icon">M</div>
+        <div>
+          <p class="lane-title">Internal tools</p>
+          <span class="lane-tag">Microsoft / AZ licensed</span>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Research and synthesis</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="azchat gpt alexion research interview synthesize feedback nestcare clarity prism rare assist" data-tool-id="azchat-gpt-alexion-0" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">AZchat GPT (Alexion) <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Rapid research, drafting interview scripts, and synthesizing feedback.</p>
+            <div class="tool-detail" data-detail-id="azchat-gpt-alexion-0"></div>
+          </div>
+          <div class="tool-card" data-name="microsoft copilot word excel teams summarize interviews transcriptions" data-tool-id="microsoft-copilot-1" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Copilot <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Word / Excel / Teams — summarizing interviews and Teams transcriptions.</p>
+            <div class="tool-detail" data-detail-id="microsoft-copilot-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Collaboration and co-creation</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="microsoft loop business model canvas value prop canvas workspace patient value index atlas diversifi-pi streamline rare heroes" data-tool-id="microsoft-loop-2" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Loop <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A live workspace for Business Model Canvas / Value Prop Canvas.</p>
+            <div class="tool-detail" data-detail-id="microsoft-loop-2"></div>
+          </div>
+          <div class="tool-card" data-name="microsoft whiteboard journey mapping brainstorming visual thermis alexi-guard sustainability" data-tool-id="microsoft-whiteboard-3" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Whiteboard <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Mapping journeys and visual brainstorming.</p>
+            <div class="tool-detail" data-detail-id="microsoft-whiteboard-3"></div>
+          </div>
+          <div class="tool-card" data-name="teams interviews users stakeholders recording transcription" data-tool-id="teams-4" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Teams <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Interviews with users / stakeholders, with recording and transcription.</p>
+            <div class="tool-detail" data-detail-id="teams-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Surveys and message validation</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="microsoft forms quick surveys problem validation raresphere nestcare my biotrust phil form fairy" data-tool-id="microsoft-forms-5" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Forms <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Quick surveys to validate the problem.</p>
+            <div class="tool-detail" data-detail-id="microsoft-forms-5"></div>
+          </div>
+          <div class="tool-card" data-name="powerpoint copilot pitch decks fake landing concepts" data-tool-id="powerpoint-copilot-6" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">PowerPoint + Copilot <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Generate pitch decks and "fake door" landing concepts.</p>
+            <div class="tool-detail" data-detail-id="powerpoint-copilot-6"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Data and mock dashboards</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="excel copilot mock dashboards synthetic data scoring prototypes assure signal atlas clinsight prism dealmaster close-the-loop" data-tool-id="excel-copilot-7" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Excel + Copilot <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Mock dashboards with synthetic data and scoring prototypes.</p>
+            <div class="tool-detail" data-detail-id="excel-copilot-7"></div>
+          </div>
+          <div class="tool-card" data-name="power bi visualization final insight digital twin noona" data-tool-id="power-bi-8" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Power BI <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Quick visualization of what the final insight would look like.</p>
+            <div class="tool-detail" data-detail-id="power-bi-8"></div>
+          </div>
+          <div class="tool-card" data-name="sharepoint repository evidence team" data-tool-id="sharepoint-9" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">SharePoint <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Repository for evidence collected by the team.</p>
+            <div class="tool-detail" data-detail-id="sharepoint-9"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lane external" data-stage="discovery" data-type="external">
+      <div class="lane-header">
+        <div class="lane-icon">E</div>
+        <div>
+          <p class="lane-title">External tools</p>
+          <span class="lane-tag">No license required</span>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Prototypes and mockups</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="figma clickable prototypes apps portals desirability raresphere nestcare my biotrust trialsfindme cocoon nimbo alexiverse rare assist freedom passport caregiver wellness" data-tool-id="figma-10" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Figma <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Clickable prototypes of apps/portals to test desirability.</p>
+            <div class="tool-detail" data-detail-id="figma-10"></div>
+          </div>
+          <div class="tool-card" data-name="claude ai prototype mvp app conversation generate code reasoning biomarkiq rare assist hpp access navigator clinsight clinical study data conversational agent" data-tool-id="claude-36" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Claude <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A conversational AI that can plan, write, and reason through a concept or build a working prototype artifact.</p>
+            <div class="use-cases">
+              <p class="use-cases-label">Used by</p>
+              <div class="use-case-tags">
+                <span class="use-case-tag">BiomarkIQ</span>
+                <span class="use-case-tag">RARE ASSIST</span>
+                <span class="use-case-tag">ClinSight</span>
+              </div>
+            </div>
+            <div class="tool-detail" data-detail-id="claude-36"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">"Fake door" landing pages</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="carrd simple landing page measure interest raresphere alexiverse trialsfindme" data-tool-id="carrd-13" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Carrd <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A simple landing page to measure interest.</p>
+            <div class="tool-detail" data-detail-id="carrd-13"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Data visualization</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="p5.js copilot creative coding charts visualization sketches" data-tool-id="p5js-copilot-37" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">p5.js + Copilot <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Creative-coding library for quick custom charts and visual sketches, written with AI help.</p>
+            <div class="tool-detail" data-detail-id="p5js-copilot-37"></div>
+          </div>
+          <div class="tool-card" data-name="rawgraphs chart builder no code csv visualization" data-tool-id="rawgraphs-38" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">RawGraphs <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">No-code tool that turns a spreadsheet/CSV into clean, exportable charts.</p>
+            <div class="tool-detail" data-detail-id="rawgraphs-38"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Video and imaging</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="nano banana ai image generation google gemini concept visuals" data-tool-id="nano-banana-39" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Nano Banana <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Google's AI image generation/editing model — fast concept visuals and mockup imagery.</p>
+            <div class="tool-detail" data-detail-id="nano-banana-39"></div>
+          </div>
+          <div class="tool-card" data-name="kling ai video generation explainer concept video mvp" data-tool-id="kling-ai-40" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Kling AI <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">AI video generator — turn a concept or still image into a short explainer/demo video.</p>
+            <div class="tool-detail" data-detail-id="kling-ai-40"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">External surveys and interviews</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="typeform google forms surveys patients hcps external users raresphere nestcare phil form fairy" data-tool-id="typeform-google-forms-15" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Typeform / Google Forms <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Surveys for external users (patients, HCPs).</p>
+            <div class="tool-detail" data-detail-id="typeform-google-forms-15"></div>
+          </div>
+          <div class="tool-card" data-name="usertesting maze remote usability tests herharmony epiverity" data-tool-id="usertesting-maze-16" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">UserTesting / Maze <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Remote usability tests.</p>
+            <div class="tool-detail" data-detail-id="usertesting-maze-16"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Conversational agents</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="voiceflow botpress chatbot prototype phil form fairy" data-tool-id="voiceflow-botpress-17" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Voiceflow / Botpress <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A chatbot prototype (e.g. "Phil the Form Fairy").</p>
+            <div class="tool-detail" data-detail-id="voiceflow-botpress-17"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Co-creation with external experts</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="strategyzer business model value proposition canvas templates patient value index atlas streamline rare heroes stridesync" data-tool-id="strategyzer-18" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Strategyzer <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Business Model / Value Prop Canvas templates.</p>
+            <div class="tool-detail" data-detail-id="strategyzer-18"></div>
+          </div>
+          <div class="tool-card" data-name="miro mural workshops external stakeholders thermis alexi-guard" data-tool-id="miro-mural-19" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Miro / Mural <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Workshops with external stakeholders, including process mapping.</p>
+            <div class="tool-detail" data-detail-id="miro-mural-19"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STAGE 2: VALIDATION ============ -->
+  <section class="stage-section" id="validation">
+    <div class="stage-header">
+      <div>
+        <span class="label">Stage 2</span>
+        <h2>Validation</h2>
+      </div>
+      <p class="stage-goal">Test the solution / MVP with real users and measure results.</p>
+    </div>
+
+    <div class="lane internal" data-stage="validation" data-type="internal">
+      <div class="lane-header">
+        <div class="lane-icon">M</div>
+        <div>
+          <p class="lane-title">Internal tools</p>
+          <span class="lane-tag">Microsoft / AZ licensed</span>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Pilots and internal MVPs</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="power apps functional mvp internal data nestcare clinsight" data-tool-id="power-apps-20" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Power Apps <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A functional MVP connected to internal data (e.g. NestCare, ClinSight).</p>
+            <div class="tool-detail" data-detail-id="power-apps-20"></div>
+          </div>
+          <div class="tool-card" data-name="power automate pilot workflows thermis optizens" data-tool-id="power-automate-21" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Power Automate <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Automate pilot workflows (e.g. THERMIS, OptiZens).</p>
+            <div class="tool-detail" data-detail-id="power-automate-21"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Pilot results analysis</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="excel copilot power bi adoption retention before after comparisons nestcare" data-tool-id="excel-copilot-power-bi-22" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Excel + Copilot / Power BI <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Adoption and retention metrics, before/after comparisons.</p>
+            <div class="tool-detail" data-detail-id="excel-copilot-power-bi-22"></div>
+          </div>
+          <div class="tool-card" data-name="azchat gpt qualitative analysis pilot feedback" data-tool-id="azchat-gpt-23" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">AZchat GPT <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Qualitative analysis of pilot feedback.</p>
+            <div class="tool-detail" data-detail-id="azchat-gpt-23"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Documentation and tracking</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="microsoft loop tracking validated hypotheses" data-tool-id="microsoft-loop-24" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Loop <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Tracking validated / non-validated hypotheses.</p>
+            <div class="tool-detail" data-detail-id="microsoft-loop-24"></div>
+          </div>
+          <div class="tool-card" data-name="teams sharepoint multi site pilot management meetings repository" data-tool-id="teams-sharepoint-25" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Teams + SharePoint <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Multi-site pilot management — meetings and repository.</p>
+            <div class="tool-detail" data-detail-id="teams-sharepoint-25"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Compliance and governance</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="microsoft purview traceability audit pilot data chart assure clinsight close-the-loop" data-tool-id="microsoft-purview-26" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Microsoft Purview <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Traceability and audit of pilot data — key for CHART, ASSURE, ClinSight.</p>
+            <div class="tool-detail" data-detail-id="microsoft-purview-26"></div>
+          </div>
+          <div class="tool-card" data-name="sharepoint version control regulatory documentation" data-tool-id="sharepoint-27" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">SharePoint <span class="badge">Internal</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Version control of regulatory documentation.</p>
+            <div class="tool-detail" data-detail-id="sharepoint-27"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lane external" data-stage="validation" data-type="external">
+      <div class="lane-header">
+        <div class="lane-icon">E</div>
+        <div>
+          <p class="lane-title">External tools</p>
+          <span class="lane-tag">No license required</span>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Functional MVP / real app</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="lovable bolt.new app real data pilot ozzy osteomate claritymed cognitive science medical communications" data-tool-id="lovable-bolt-new-28" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Lovable / Bolt.new <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">An app connected to real data for the pilot.</p>
+            <div class="use-cases">
+              <p class="use-cases-label">Used by</p>
+              <div class="use-case-tags">
+                <span class="use-case-tag">ClarityMed</span>
+              </div>
+            </div>
+            <div class="tool-detail" data-detail-id="lovable-bolt-new-28"></div>
+          </div>
+          <div class="tool-card" data-name="vercel deploy mvp pilot user access assure patient safety thermis temperature excursion management" data-tool-id="vercel-29" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Vercel <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Deploy the MVP for pilot user access.</p>
+            <div class="use-cases">
+              <p class="use-cases-label">Used by</p>
+              <div class="use-case-tags">
+                <span class="use-case-tag">ASSURE</span>
+                <span class="use-case-tag">THERMIS</span>
+              </div>
+            </div>
+            <div class="tool-detail" data-detail-id="vercel-29"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Usage analytics</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="posthog mixpanel google analytics adoption real behavior" data-tool-id="posthog-mixpanel-google-analytics-31" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">PostHog / Mixpanel / Google Analytics <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Measure adoption and real user behavior.</p>
+            <div class="tool-detail" data-detail-id="posthog-mixpanel-google-analytics-31"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Clinical / patient pilots</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="redcap qualtrics pilot data patients chart modal" data-tool-id="redcap-qualtrics-32" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">REDCap / Qualtrics <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Pilot data collection with patients (CHART, MODAL).</p>
+            <div class="tool-detail" data-detail-id="redcap-qualtrics-32"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Continuous feedback</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="usertesting maze a/b testing pilot version" data-tool-id="usertesting-maze-33" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">UserTesting / Maze <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">A/B testing of the pilot version.</p>
+            <div class="tool-detail" data-detail-id="usertesting-maze-33"></div>
+          </div>
+          <div class="tool-card" data-name="typeform post pilot satisfaction surveys" data-tool-id="typeform-34" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Typeform <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Post-pilot satisfaction surveys.</p>
+            <div class="tool-detail" data-detail-id="typeform-34"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Specialized tech partners</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="tracelink mint evinova specialized tech partners project domain alexi-guard my biotrust" data-tool-id="tracelink-mint-evinova-35" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Tracelink, MINT, Evinova <span class="badge">External</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Specialized partners depending on the project domain.</p>
+            <div class="tool-detail" data-detail-id="tracelink-mint-evinova-35"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="empty-state" id="emptyState" style="display:none; max-width:980px; margin:0 auto 64px; margin-left:auto; margin-right:auto;">
+    No tools match your search. Try a different keyword or clear the filter.
+  </p>
+
+  <!-- ============ CROSS-FUNCTIONAL RESOURCES ============ -->
+  <section class="stage-section" id="cross-functional">
+    <div class="stage-header">
+      <div>
+        <span class="label">Support layer</span>
+        <h2>Cross-functional resources</h2>
+      </div>
+      <p class="stage-goal">Vendor and partner support available to any accelerator project, plus legal/compliance requirements for external testing.</p>
+    </div>
+
+    <div class="lane external" data-stage="cross-functional" data-type="resource">
+      <div class="lane-header">
+        <div class="lane-icon" style="background: var(--green-50); color: var(--green-800);">R</div>
+        <div>
+          <p class="lane-title">Cross-functional resources</p>
+          <span class="lane-tag">Vendors, legal &amp; compliance</span>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Research &amp; insights vendor</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="infovision vendor research category analysis innovation mapping hypothesis testing feature scorecards" data-tool-id="infovision-41" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Infovision <span class="badge" style="background: var(--green-50); color: var(--green-800);">Resource</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">External research vendor for category analysis, innovation mapping, hypothesis testing, and feature scorecards.</p>
+            <div class="tool-detail" data-detail-id="infovision-41"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="category">
+        <p class="category-title">Legal &amp; compliance</p>
+        <div class="tool-grid">
+          <div class="tool-card" data-name="legal compliance patient hcp employee engagement process review testing" data-tool-id="legal-compliance-42" onclick="toggleTool(this)">
+            <p class="tool-name"><span class="tool-name-left">Legal &amp; Compliance Review <span class="badge" style="background: var(--green-50); color: var(--green-800);">Resource</span></span><span class="expand-icon" aria-hidden="true">+</span></p>
+            <p class="tool-desc">Required review process before testing with patients, HCPs, or employees.</p>
+            <div class="tool-detail" data-detail-id="legal-compliance-42"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW OTHERS TEST ============ -->
+  <section class="stage-section external-section" id="how-others-test">
+    <div class="stage-header">
+      <div>
+        <span class="label">External examples</span>
+        <h2>How other organizations test</h2>
+      </div>
+      <p class="stage-goal">Real, well-documented examples of teams using internal and external tools to test ideas before building.</p>
+    </div>
+
+    <div class="category">
+      <p class="category-title" style="color:rgba(252,251,248,0.55); border-bottom-color: rgba(252,251,248,0.18);">Fake door / painted door tests</p>
+      <div class="method-grid">
+        <div class="method-card">
+          <p class="method-name">Buffer — pricing page before the product existed</p>
+          <p class="method-method">Fake door · Landing page</p>
+          <p class="method-desc">Before building its scheduling tool, Buffer published a landing page describing the product with a "Plans &amp; pricing" button. Clicking it led to a page explaining the product was still in development and offering an email signup. Click-through and signup rates validated demand before any code was written.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Landing page builder</span>
+            <span class="method-tool-tag">Email capture</span>
+            <span class="method-tool-tag">Analytics</span>
+          </div>
+        </div>
+        <div class="method-card">
+          <p class="method-name">Zappos — selling shoes that didn't exist yet</p>
+          <p class="method-method">Wizard of Oz · Manual fulfillment</p>
+          <p class="method-desc">Founder Nick Swinmurn photographed shoes from local stores and listed them online. When an order came in, he manually bought the shoes at retail and shipped them himself — testing whether people would buy shoes online before investing in inventory or logistics.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Simple website</span>
+            <span class="method-tool-tag">Manual ops ("Wizard of Oz")</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <p class="category-title" style="color:rgba(252,251,248,0.55); border-bottom-color: rgba(252,251,248,0.18);">Concierge &amp; video MVPs</p>
+      <div class="method-grid">
+        <div class="method-card">
+          <p class="method-name">Dropbox — a video instead of a product</p>
+          <p class="method-method">Explainer video MVP</p>
+          <p class="method-desc">Before building the syncing engine, Dropbox released a short demo video showing how the (not-yet-built) product would work. The video drove a large spike in beta signups overnight, validating demand for a technically complex product with a fraction of the build cost.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Screen recording</span>
+            <span class="method-tool-tag">Landing page</span>
+            <span class="method-tool-tag">Waitlist</span>
+          </div>
+        </div>
+        <div class="method-card">
+          <p class="method-name">Airbnb — manual concierge before automation</p>
+          <p class="method-method">Concierge MVP</p>
+          <p class="method-desc">Early Airbnb founders personally photographed hosts' apartments and managed bookings by hand to learn what made listings convert — long before building automated photography tools or search ranking algorithms.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Manual onboarding</span>
+            <span class="method-tool-tag">Direct observation</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <p class="category-title" style="color:rgba(252,251,248,0.55); border-bottom-color: rgba(252,251,248,0.18);">Internal pilots &amp; staged rollouts (enterprise / pharma)</p>
+      <div class="method-grid">
+        <div class="method-card">
+          <p class="method-name">Single-site clinical pilots before multi-site rollout</p>
+          <p class="method-method">Controlled pilot · N small</p>
+          <p class="method-desc">Large pharma and health systems commonly trial new digital tools (e.g. remote monitoring, e-consent platforms) at one site or with a small patient cohort first, measuring operational metrics like turnaround time and error rate before expanding to additional sites or markets — directly mirroring the Discovery → Bridge → Validation funnel used internally.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Single-site pilot</span>
+            <span class="method-tool-tag">Before/after metrics</span>
+            <span class="method-tool-tag">Staged rollout</span>
+          </div>
+        </div>
+        <div class="method-card">
+          <p class="method-name">Internal innovation labs &amp; accelerators</p>
+          <p class="method-method">Cohort-based accelerator</p>
+          <p class="method-desc">Large pharmaceutical companies increasingly run internal innovation labs and accelerator cohorts — giving small cross-functional teams a fixed window (often 3–6 months) and a structured stage-gate process to test ideas with lightweight prototypes before committing full R&amp;D resources, similar in structure to this Innovation Accelerator.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Stage-gate process</span>
+            <span class="method-tool-tag">Cross-functional teams</span>
+            <span class="method-tool-tag">Sponsor reviews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="category">
+      <p class="category-title" style="color:rgba(252,251,248,0.55); border-bottom-color: rgba(252,251,248,0.18);">Lean experiments inside large companies</p>
+      <div class="method-grid">
+        <div class="method-card">
+          <p class="method-name">Intuit — "Lean Startup" experiments at scale</p>
+          <p class="method-method">Rapid experiment cycles</p>
+          <p class="method-desc">Intuit popularized running many small, fast experiments — paper prototypes, fake-door features, and limited-release tests — inside an established enterprise, training teams to treat every new idea as a hypothesis to be tested cheaply before being built fully.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Paper prototypes</span>
+            <span class="method-tool-tag">Limited releases</span>
+            <span class="method-tool-tag">Hypothesis tracking</span>
+          </div>
+        </div>
+        <div class="method-card">
+          <p class="method-name">Google Ventures — design sprints</p>
+          <p class="method-method">5-day design sprint</p>
+          <p class="method-desc">Teams compress weeks of debate into a five-day sprint: map the problem, sketch solutions, build a realistic prototype (often in Figma or similar), and test it with real users by Friday — turning an idea into validated (or invalidated) learning in under a week.</p>
+          <div class="method-tools">
+            <span class="method-tool-tag">Whiteboard / Miro</span>
+            <span class="method-tool-tag">Figma prototype</span>
+            <span class="method-tool-tag">User interviews</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Alexion Innovation Platform — internal reference toolkit. Built for the 3-month Innovation Accelerator.
+</footer>
+
+<script>
+const TOOL_DETAILS = {
+
+  "azchat-gpt-alexion-0": {
+    howTo: "Open AZchat GPT and start with your problem statement or HMW question. Ask it to draft a discussion guide for 5–8 user interviews, generate a research summary of similar solutions inside or outside Alexion, or synthesize raw notes from multiple interviews into themes.",
+    servesFor: "Compresses the research phase from days to hours — getting a first-pass synthesis you can sanity-check with your team rather than starting from a blank page.",
+    projects: {}
+  },
+
+  "microsoft-copilot-1": {
+    howTo: "In Teams, turn on the meeting recap to get an automatic transcript and summary after every interview. In Word, paste raw notes and ask Copilot to extract themes, quotes, and pain points. In Excel, ask Copilot to tag and categorize open-text survey responses.",
+    servesFor: "Turns messy interview transcripts and notes into structured, shareable summaries without manual note-taking — useful for keeping the whole team aligned after each session.",
+    projects: {}
+  },
+
+  "microsoft-loop-2": {
+    howTo: "Create a Loop workspace per project and add a Business Model Canvas or Value Proposition Canvas component. Invite your team and any stakeholders to edit live during workshops — changes sync in real time across Teams, Outlook, and the web.",
+    servesFor: "Keeps the canvas alive between working sessions instead of living in a static slide — anyone can update assumptions as new evidence comes in.",
+    projects: {}
+  },
+
+  "microsoft-whiteboard-3": {
+    howTo: "Start a blank board and lay out a horizontal timeline for your customer or process journey. Add sticky notes for each step, pain point, and opportunity. Use it live during a workshop so participants can add notes simultaneously from their own devices.",
+    servesFor: "Makes the current-state journey visible to everyone in the room at once — especially useful for spotting where a process breaks down or where users get frustrated.",
+    projects: {}
+  },
+
+  "teams-4": {
+    howTo: "Schedule the interview as a normal Teams meeting, turn on recording and live transcription before you start, and ask permission from the participant. After the call, the transcript and recording are saved automatically to the meeting chat for the team to review.",
+    servesFor: "Removes the need for a dedicated note-taker during interviews so the interviewer can stay focused on the conversation, while still producing a record the whole team can revisit.",
+    projects: {}
+  },
+
+  "microsoft-forms-5": {
+    howTo: "Create a short form (5–8 questions max) with a mix of rating scales and one open-text question. Share the link via email or Teams to your target group internally. Forms auto-generates response charts so you can see results update live.",
+    servesFor: "A fast way to get directional signal from a larger internal audience than you could interview 1:1 — useful for checking whether a problem is widely felt before investing further.",
+    projects: {}
+  },
+
+  "powerpoint-copilot-6": {
+    howTo: "Describe your concept to Copilot in a few sentences and ask it to draft a one-page 'concept slide' — problem, solution sketch, and what it would look like for the user. Use this slide as the visual for a fake-door survey or interview prompt.",
+    servesFor: "Gives stakeholders something concrete to react to in minutes, instead of describing an abstract idea verbally — much easier to get specific feedback on a visual.",
+    projects: {}
+  },
+
+  "excel-copilot-7": {
+    howTo: "Build a simple table with the inputs your model would eventually use (e.g. patient counts, scores, flags) and fill it with realistic but synthetic data. Ask Copilot to help build a pivot table or simple chart that mimics the dashboard your final product would show.",
+    servesFor: "Lets you show stakeholders 'what the insight would look like' before any real algorithm or data pipeline exists — useful for testing whether the output format and metrics actually matter to the end user.",
+    projects: {}
+  },
+
+  "power-bi-8": {
+    howTo: "Connect Power BI to a small synthetic or sample dataset and build 1–2 simple visuals that represent the 'final' insight (a trend line, a ranked list, a map). Share the report link with stakeholders and ask: 'if this were real, would you act on it?'",
+    servesFor: "Tests whether the visual format of an insight is useful and understandable before investing in the underlying data engineering to make it real.",
+    projects: {}
+  },
+
+  "sharepoint-9": {
+    howTo: "Create a dedicated folder per project with subfolders for 'Evidence', 'Interview notes', and 'Prototypes'. Upload recordings, transcripts, survey results, and screenshots as you collect them, and tag files with the date and method used.",
+    servesFor: "Creates a single source of truth for evidence so anyone reviewing the project later (a sponsor, a new team member) can see what was tested and what was learned.",
+    projects: {}
+  },
+
+  "figma-10": {
+    howTo: "Start from a low-fidelity wireframe (boxes and labels are enough at first) and link 3–5 key screens together using Figma's prototyping mode so users can click through a flow. Share the prototype link and watch someone use it in a short remote session, or embed it in a survey.",
+    servesFor: "Lets people experience the look and flow of an app before a single line of code is written — the fastest way to learn whether the concept is desirable and usable.",
+    tutorial: [
+      { url: "https://www.youtube.com/watch?v=_4yp6ZMsUeU", label: "Figma Prototyping for Beginners (2025)" },
+      { url: "https://www.youtube.com/watch?v=1ucLq6JTxac", label: "Figma Prototype Tutorial — Step by Step" },
+      { url: "https://www.figma.com/community/design-tutorials/prototyping", label: "Figma Learn — Free Prototyping Tutorials" }
+    ],
+    prompts: [
+      { title: "Copilot — generate copy/content for your Figma screens", text: "Act as a UX writer. I need copy for a [screen name] screen of an app about [briefly describe the concept]. Give me: a headline, a subheadline, 3 benefit bullets, and the main button text. Tone: warm and clear, for patients/caregivers." },
+      { title: "Claude — turn your idea into a screen flow for Figma", text: "I want to build a Figma prototype to test this idea: [describe your idea in 2-3 sentences]. Give me a list of 4-6 screens needed, what elements each screen should have, and in what order to connect them to simulate the main user flow." },
+      { title: "Claude — generate placeholder content for a data-heavy screen", text: "I'm designing a [dashboard/list/form] screen in Figma for [describe the use case]. Generate 8-10 rows of realistic but fictional sample data (names, dates, statuses, etc.) I can paste into the design so it looks populated and real during user testing." }
+    ],
+    projects: {}
+  },
+
+  "claude-36": {
+    howTo: "Open Claude and describe your concept in plain language. Ask it to think through the problem with you (pros/cons, risks, target users), draft research questions, write copy, design a workflow, or — if you want a working visual artifact — ask it to build an interactive prototype, mockup, or diagram directly in the chat.",
+    servesFor: "A flexible thinking and building partner: useful both for early-stage reasoning (sharpening a fuzzy idea into a testable hypothesis) and for producing tangible artifacts (a clickable mockup, a one-pager, a diagram) without needing a separate design tool.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Claude+AI+tutorial+for+beginners", label: "Claude AI: Getting Started Tutorial" },
+      { url: "https://www.youtube.com/results?search_query=Claude+artifacts+tutorial+build+app", label: "Claude Artifacts: Build a Working Prototype" },
+      { url: "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview", label: "Anthropic Docs: Prompt Engineering Guide" }
+    ],
+    prompts: [
+      { title: "Claude — sharpen a fuzzy idea into a testable hypothesis", text: "I have an early idea: [describe your idea in 2-3 sentences]. Help me turn this into a clear, testable hypothesis using the format 'We believe that [user] will [behavior] because [reason]'. Also suggest the single riskiest assumption we should validate first and how we could test it cheaply." },
+      { title: "Claude — build an interactive prototype/mockup directly in chat", text: "Create an interactive HTML mockup of [describe the app/screen]. It should include [list 3-5 key screens or features], use a clean modern design, and include realistic sample data so it feels like a real product during a user test." },
+      { title: "Claude — draft an interview guide or research plan", text: "I'm researching this problem: [describe the problem]. Draft a 30-minute interview guide with 8-10 open-ended questions for [target audience, e.g. patients, caregivers, HCPs], ordered from broad/warm-up to specific/probing." },
+      { title: "Claude — synthesize interview notes into themes", text: "Here are raw notes from 5 user interviews: [paste notes]. Identify the top 4-5 recurring themes, include a representative quote for each, and flag anything that contradicts our original hypothesis." }
+    ],
+    projects: {
+      "BiomarkIQ": "Built as an interactive web prototype directly in Claude — turning the concept into a clickable artifact the team could explore and test. Open the prototype via the link.",
+      "RARE ASSIST": "Built the HPP Access Navigator as a working prototype with Claude, giving the team a real, navigable tool to trial the access-support flow. Open the prototype via the link.",
+      "ClinSight": "Built a conversational agent for clinical study data with Claude, letting users query and explore study data in plain language. Open the prototype via the link."
+    }
+  },
+
+  "carrd-13": {
+    howTo: "Build a single-page site describing the product as if it already existed, with a clear call-to-action button ('Join the waitlist', 'Get early access'). Drive a small amount of traffic to it (internal email, Teams post) and track how many people click the CTA.",
+    servesFor: "Measures real interest through behavior (clicks, signups) rather than stated opinions — people often say they'd use something but don't act, so this filters for genuine demand.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Carrd+landing+page+tutorial+for+beginners", label: "Carrd: How to Build Your First Landing Page" },
+      { url: "https://www.youtube.com/results?search_query=Carrd+tutorial+advanced+features", label: "Carrd: Advanced Features Walkthrough" }
+    ],
+    prompts: [
+      { title: "Copilot / Claude — write the copy for your 'fake door' landing page", text: "I need the full text for a 'fake door' landing page presenting this concept: [describe your idea]. Give me: a main headline, a subheadline, 3 key benefits, and a call-to-action button like 'I want to try this' or 'Notify me when it's available'. Tone: professional but approachable." },
+      { title: "Claude — generate 3 headline variations to A/B test", text: "Write 3 different headline + subheadline combinations for a landing page about [describe the concept], each emphasizing a different angle (e.g. time savings, ease of use, peace of mind). Keep each headline under 10 words." }
+    ],
+    projects: {}
+  },
+
+  "p5js-copilot-37": {
+    howTo: "Open the p5.js web editor (or VS Code with the Copilot extension) and describe in a comment what chart or visual you want — Copilot will suggest the setup() and draw() code. Paste in a small sample dataset and iterate on the prompt until the visual matches what you want to show stakeholders.",
+    servesFor: "Useful when you need a custom, non-standard visualization (not just a bar/line chart) to make an insight feel tangible — e.g. an animated representation of patient flow — without needing a frontend developer.",
+    tutorial: [
+      { url: "https://blackgirlbytes.dev/how-im-using-github-copilot-to-learn-p5js", label: "How I'm Using GitHub Copilot to Learn p5.js" },
+      { url: "https://www.creativebloq.com/how-to/data-visualisation-with-p5js", label: "Explore Data Visualization with p5.js" },
+      { url: "https://www.youtube.com/results?search_query=p5.js+tutorial+for+beginners+data+visualization", label: "p5.js: Data Visualization Tutorial for Beginners" }
+    ],
+    prompts: [
+      { title: "Copilot — generate a first p5.js sketch from a description", text: "/* Using p5.js, draw a simple animated bar chart showing [describe your data, e.g. 'pilot adoption over 8 weeks, values 10,18,25,30,40,42,55,60']. Animate the bars growing in on load. Use a clean color palette. */" },
+      { title: "Copilot — turn a dataset into a custom visual metaphor", text: "/* Using p5.js, create a visual where each [unit, e.g. patient] is represented as a small circle, color-coded by [category, e.g. site or status]. Arrange them in a grid and animate them grouping by category when the user clicks a button. */" }
+    ],
+    projects: {}
+  },
+
+  "rawgraphs-38": {
+    howTo: "Go to app.rawgraphs.io, paste or upload your spreadsheet/CSV data, choose a chart type (bar, alluvial, bubble, etc.), and drag your columns into the chart's visual fields. Export as SVG/PNG to drop straight into a slide or report.",
+    servesFor: "The fastest way to get a clean, presentation-ready chart from messy spreadsheet data with zero coding — especially good for less common chart types like alluvial/flow diagrams that Excel doesn't do well.",
+    tutorial: [
+      { url: "https://bellingcat.gitbook.io/toolkit/more/all-tools/rawgraphs", label: "RawGraphs: Overview & How It Works" },
+      { url: "https://www.rawgraphs.io/learning/how-to-load-a-custom-chart", label: "RawGraphs: How to Load a Custom Chart" },
+      { url: "https://www.youtube.com/results?search_query=RawGraphs+tutorial+for+beginners", label: "RawGraphs: Beginner Tutorial" }
+    ],
+    prompts: [
+      { title: "Claude / Copilot — clean and shape data before importing to RawGraphs", text: "Here is a messy dataset: [paste/describe your data]. Reshape it into a clean tabular format (consistent column headers, one row per observation) that I can paste directly into RawGraphs to build a [chart type, e.g. alluvial diagram] showing [what you want to show]." },
+      { title: "Claude — recommend the right chart type", text: "I want to visualize [describe what you're trying to show, e.g. 'how patients move between 3 stages of a pilot over time']. Suggest the best chart type available in RawGraphs for this (e.g. alluvial diagram, bump chart, bubble chart) and explain why." }
+    ],
+    projects: {}
+  },
+
+  "nano-banana-39": {
+    howTo: "Open Nano Banana (via Google's AI tools or a platform like fal.ai) and write a clear, descriptive prompt for the image you want — lighting, composition, and style included. Generate a few variations and pick the best one for your concept slide, landing page, or storyboard frame.",
+    servesFor: "Produces fast, polished concept visuals — product mockup imagery, hero images for a fake-door landing page, or storyboard stills — without needing a designer or photographer, useful when a concept needs a visual to feel real.",
+    tutorial: [
+      { url: "https://www.kling2-6.com/blog/nano-banana-kling-workflow", label: "Nano Banana + Kling Workflow: Step-by-Step Guide" },
+      { url: "https://animateai.pro/blog/2026-video-creation-titans-google-nano-banana-vs-kling-ai/", label: "Nano Banana vs Kling AI: 2026 Overview" },
+      { url: "https://www.youtube.com/results?search_query=Nano+Banana+AI+image+generation+tutorial", label: "Nano Banana: Image Generation Tutorial" }
+    ],
+    prompts: [
+      { title: "Nano Banana — generate a concept hero image", text: "Cinematic photo-realistic image of [describe the scene, e.g. 'a caregiver helping a patient use a tablet app at home']. Soft natural lighting, warm and reassuring tone, shallow depth of field, professional photography style, 8K resolution." },
+      { title: "Nano Banana — generate a simple product mockup visual", text: "Clean product mockup of a mobile app screen showing [describe the screen/UI], displayed on a hand holding a smartphone, neutral background, soft studio lighting, minimal and modern aesthetic." }
+    ],
+    projects: {}
+  },
+
+  "kling-ai-40": {
+    howTo: "Generate or upload a starting image (e.g. from Nano Banana), then use Kling AI's image-to-video mode to animate it — add a short text prompt describing the camera movement or action you want. Stitch a few clips together to create a 30-60 second concept/explainer video.",
+    servesFor: "Lets you create a Dropbox-style 'explainer video MVP' for a concept that doesn't exist yet — a fast way to test desirability and drive signups before any real product is built.",
+    tutorial: [
+      { url: "https://dicloak.com/video-insights-detail/kling-ai-nano-banana-the-future-of-ai-filmmaking-full-process", label: "Kling AI + Nano Banana: Full AI Filmmaking Process" },
+      { url: "https://aivideocreators.org/tutorials/kling-ai-nano-banana-next-gen-ai-filmmaking-full-tutorial/", label: "Kling AI + Nano Banana: Next-Gen Filmmaking Tutorial" },
+      { url: "https://www.youtube.com/results?search_query=Kling+AI+tutorial+for+beginners+image+to+video", label: "Kling AI: Beginner Image-to-Video Tutorial" }
+    ],
+    prompts: [
+      { title: "Kling AI — animate a concept image into a short clip", text: "Animate this image with a slow, smooth camera push-in. Keep lighting, framing, and subject consistent. Add subtle natural motion (e.g. hair, fabric, background activity) but no unrealistic distortion." },
+      { title: "Claude — script a 30-second explainer video", text: "Write a 30-second voiceover script for an explainer video introducing this concept: [describe your idea]. Structure it as: hook (5 sec), problem (8 sec), solution demo (12 sec), call to action (5 sec). Keep sentences short and conversational." }
+    ],
+    projects: {}
+  },
+
+  "typeform-google-forms-15": {
+    howTo: "Design a short, conversational survey (Typeform's format feels less like a form) with screening questions to confirm you're reaching the right audience (e.g. patients, HCPs), followed by a few questions about the specific problem or concept you're testing.",
+    servesFor: "Reaches people outside Alexion's internal systems — patients, caregivers, HCPs — where Microsoft Forms isn't appropriate or accessible.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Typeform+tutorial+for+beginners+create+survey", label: "Typeform: How to Create Your First Survey" },
+      { url: "https://www.youtube.com/results?search_query=Google+Forms+tutorial+for+beginners", label: "Google Forms: Beginner Tutorial" }
+    ],
+    prompts: [
+      { title: "AZchat GPT / Copilot — design the survey questions", text: "I want to validate this problem with external patients/caregivers: [describe the problem or concept]. Generate 5-7 questions for a short Typeform survey: include 1-2 screening questions (to confirm it's the right audience), 3-4 rating-scale questions (1-5) about the problem, and 1 final open-ended question." },
+      { title: "Claude — translate and adapt a survey for a different audience", text: "Here is a survey I wrote for [audience A]: [paste questions]. Adapt it for [audience B, e.g. healthcare professionals instead of patients], adjusting tone and terminology while keeping the same structure and intent." }
+    ],
+    projects: {}
+  },
+
+  "usertesting-maze-16": {
+    howTo: "Upload your Figma prototype or live link to Maze, write 3–5 short tasks (e.g. 'find and book an appointment'), and recruit a small panel of testers matching your target users. Maze records session replays and generates heatmaps and completion rates automatically.",
+    servesFor: "Surfaces usability problems — confusing navigation, unclear labels — that you'd otherwise only discover after launch, using a handful of remote testers instead of a full lab study.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Maze+usability+testing+tutorial+for+beginners", label: "Maze: Run Your First Usability Test" },
+      { url: "https://www.youtube.com/results?search_query=UserTesting+tutorial+for+beginners", label: "UserTesting: Getting Started Guide" }
+    ],
+    prompts: [
+      { title: "AZchat GPT — write the usability test tasks", text: "I have a Figma prototype of [briefly describe the app]. Generate 3-5 short, clear tasks for a usability test in Maze, where the user has to complete a specific action inside the prototype (e.g. find something, complete a form, etc.). Each task should have a single instruction and a clear definition of 'success'." },
+      { title: "Claude — analyze open-text usability feedback", text: "Here is the open-text feedback from our usability test: [paste responses]. Summarize the top 3-5 recurring themes, flag any critical usability issues, and suggest one concrete fix for each theme." }
+    ],
+    projects: {}
+  },
+
+  "voiceflow-botpress-17": {
+    howTo: "Use the visual flow builder to map out the conversation: what the bot asks, how it responds to different answers, and where it hands off to a human. Publish a test link and have a few people try the conversation end-to-end.",
+    servesFor: "Tests whether a conversational interface is the right format for the task at all — sometimes a chatbot feels natural, sometimes people just want a form, and this is the cheapest way to find out before investing in real AI infrastructure.",
+    tutorial: [
+      { url: "https://www.voiceflow.com/contributor-content/get-started-with-voiceflow-beginner-tutorial-2025", label: "Get Started with Voiceflow — Beginner Tutorial (2025)" },
+      { url: "https://www.youtube.com/results?search_query=Botpress+tutorial+for+beginners", label: "Botpress: Build Your First Chatbot" }
+    ],
+    prompts: [
+      { title: "AZchat GPT / Claude — design the bot's conversation flow", text: "I want to create a chatbot called [name] that helps users [describe the task, e.g. 'fill out a medical form']. Design the conversation flow step by step: what it asks first, how it reacts to different answers (yes/no, free text), and at what point it should hand off to a human. Present it as a numbered list of steps I can take directly into Voiceflow." },
+      { title: "Claude — write the bot's tone-of-voice guidelines", text: "Write a short tone-of-voice guide (5-6 bullet points) for a chatbot named [name] that talks to [audience, e.g. patients with a rare disease]. It should feel [adjectives, e.g. warm, reassuring, simple]. Include 2-3 example phrases the bot could use." }
+    ],
+    projects: {}
+  },
+
+  "strategyzer-18": {
+    howTo: "Use the Business Model Canvas template for a structured 90-minute workshop: fill in value propositions, customer segments, channels, and revenue/cost assumptions as a group. Mark each box with how confident you are (low/medium/high) to identify what to test next.",
+    servesFor: "Forces a team to make their assumptions explicit and visible — often the biggest risk isn't the product idea itself but an unstated assumption about who pays, or why someone would switch.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Strategyzer+Business+Model+Canvas+tutorial", label: "Strategyzer: How to Use the Business Model Canvas" },
+      { url: "https://www.youtube.com/results?search_query=Value+Proposition+Canvas+tutorial+for+beginners", label: "Value Proposition Canvas: Beginner Tutorial" }
+    ],
+    prompts: [
+      { title: "Claude / AZchat GPT — pre-fill a draft canvas", text: "Help me create a first draft Business Model Canvas for this idea: [describe your idea in 2-3 sentences]. For each of the 9 blocks (customer segments, value proposition, channels, customer relationships, revenue streams, key resources, key activities, key partners, cost structure) give me 2-3 starting hypotheses the team can discuss and validate during the workshop." },
+      { title: "Claude — turn workshop notes into a clean canvas summary", text: "Here are our raw notes from a Business Model Canvas workshop: [paste notes]. Organize them into the 9 canvas blocks, clean up the language, and flag the 3 riskiest assumptions we should test first." }
+    ],
+    projects: {}
+  },
+
+  "miro-mural-19": {
+    howTo: "Set up a board with a process map template before the workshop. Invite stakeholders (internal or external) to add sticky notes live during the session marking pain points, ideas, and questions. Use voting/dot-stickers to prioritize which issues to tackle first.",
+    servesFor: "Brings external voices (partners, experts, other functions) into the same visual conversation as your internal team, even when people are in different locations.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Miro+tutorial+for+beginners+workshop", label: "Miro: How to Run Your First Workshop Board" },
+      { url: "https://www.youtube.com/results?search_query=Mural+tutorial+for+beginners", label: "Mural: Beginner Tutorial" }
+    ],
+    prompts: [
+      { title: "AZchat GPT / Copilot — prepare the workshop template", text: "I'm facilitating a process-mapping workshop in Miro about [describe the process, e.g. 'temperature excursion handling']. Give me: 1) the stages/columns the process map should have, 2) 5-8 guiding questions for participants to add as sticky notes in each stage, and 3) a proposed 60-90 minute agenda for the session." },
+      { title: "Claude — synthesize sticky notes after the workshop", text: "Here are all the sticky notes collected during our Miro workshop: [paste list]. Group them into themes, identify the top 3-5 pain points, and suggest one next step for each." }
+    ],
+    projects: {}
+  },
+
+  "power-apps-20": {
+    howTo: "Start from a Power Apps template closest to your use case (e.g. a data-entry or dashboard template) and connect it to a small internal data source (Excel, Dataverse, or SharePoint list) with real or pilot data. Share the app with a small group of pilot users via Teams.",
+    servesFor: "Builds a genuinely usable internal tool — connected to real (if limited) data — fast enough to run a pilot without a full development project, while staying inside Alexion's governed environment.",
+    projects: {}
+  },
+
+  "power-automate-21": {
+    howTo: "Map the manual steps of your current workflow first (use Whiteboard or Miro), then identify the 1–2 highest-friction steps to automate first — for example, routing a form submission to the right reviewer. Build a flow for just that step and run it in parallel with the manual process to compare.",
+    servesFor: "Lets you test whether automation actually reduces time/errors on a real (small-scale) workflow before committing to automating the entire process end-to-end.",
+    projects: {}
+  },
+
+  "excel-copilot-power-bi-22": {
+    howTo: "Define your before/after metrics up front (e.g. average disposition time, % of cases needing rework, user satisfaction score) and capture baseline data before the pilot starts. After the pilot period, use Copilot to help build a comparison chart and summary table.",
+    servesFor: "Provides the quantitative evidence sponsors need to decide whether to scale a pilot — turning 'it felt better' into a measurable before/after comparison.",
+    projects: {}
+  },
+
+  "azchat-gpt-23": {
+    howTo: "After collecting open-ended pilot feedback (survey comments, interview notes), paste it into AZchat GPT and ask it to identify recurring themes, sentiment, and any safety or compliance flags that need follow-up.",
+    servesFor: "Speeds up the qualitative review of pilot feedback so the team can spend more time acting on findings and less time manually coding open-text responses.",
+    projects: {}
+  },
+
+  "microsoft-loop-24": {
+    howTo: "Create a simple table component in Loop with columns for 'Hypothesis', 'Test method', 'Result', and 'Status' (validated / invalidated / inconclusive). Update it after every experiment so the whole team — and sponsors — can see the evidence trail in one place.",
+    servesFor: "Creates a living record of what's been tested and what was learned, preventing teams from re-testing the same assumption or losing track of why a decision was made.",
+    projects: {}
+  },
+
+  "teams-sharepoint-25": {
+    howTo: "Set up a recurring Teams channel for the pilot with a standing weekly check-in across all sites involved. Use a shared SharePoint folder structured by site (e.g. /Site-A, /Site-B) for documentation, with a master tracker linking to each site's files.",
+    servesFor: "Keeps a multi-site pilot coordinated and comparable — so differences in results can be traced to the sites rather than to inconsistent documentation.",
+    projects: {}
+  },
+
+  "microsoft-purview-26": {
+    howTo: "Work with your data governance contact to classify pilot data sources in Purview and enable audit logging for the systems involved in the pilot. Review the audit trail periodically to confirm data access and changes are fully traceable.",
+    servesFor: "Ensures that even an early-stage pilot produces audit-ready evidence — critical for projects (like CHART or ASSURE) where regulatory acceptance depends on data provenance from day one.",
+    projects: {}
+  },
+
+  "sharepoint-27": {
+    howTo: "Create a version-controlled document library for regulatory documentation, with major/minor versioning turned on and check-in/check-out enabled so only one person edits a document at a time. Use metadata columns to track document status (draft / in review / approved).",
+    servesFor: "Maintains a clear, auditable history of how regulatory documentation evolved during the pilot — important if the project later moves toward formal submission.",
+    projects: {}
+  },
+
+  "lovable-bolt-new-28": {
+    howTo: "Take the working prototype built during Discovery and extend the prompt to connect it to a real (small) dataset relevant to the pilot — for example, a list of pilot participants. Iterate with the pilot group's real feedback rather than synthetic data.",
+    servesFor: "Bridges from 'looks real' to 'works with real data' without a full engineering build — appropriate for a small, controlled pilot rather than a production rollout.",
+    tutorial: [
+      { url: "https://www.youtube.com/watch?v=6VejFu1nEYs", label: "Lovable Tutorial for Beginners (Best AI App Builder?)" },
+      { url: "https://lovable.dev/videos/deploy", label: "Lovable: Deploy & Connect to a Database" }
+    ],
+    prompts: [
+      { title: "Lovable — connect the prototype to real pilot data", text: "Connect this application to a backend database and create a table for [describe the data, e.g. 'pilot participants with their name, site, and follow-up status']. Add simple email-based authentication so each participant only sees their own information. Keep the current screen designs." },
+      { title: "Lovable — add functionality requested by pilot users", text: "Pilot users requested [describe the feedback received]. Update the [screen name] screen to address this, keeping the rest of the app unchanged." },
+      { title: "Claude — turn pilot feedback into a prioritized backlog", text: "Here is raw feedback from pilot users: [paste feedback]. Group it into themes, estimate which items are quick fixes vs. bigger changes, and give me a prioritized list of the top 5 changes to make next in Lovable." }
+    ],
+    projects: {
+      "ClarityMed": "Built as a working app applying cognitive-science principles to medical communications — turning the concept into an interactive prototype the team could try out. Open the prototype via the link."
+    }
+  },
+
+  "vercel-29": {
+    howTo: "Deploy the pilot version of your app and share the live URL with your defined pilot group only (not publicly). Use Vercel's preview deployments to test updates with a smaller group before rolling changes out to the full pilot.",
+    servesFor: "Gives pilot participants a real, working link to use during the pilot period without requiring internal infrastructure provisioning for a short-term test.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=how+to+deploy+a+project+on+vercel+for+beginners", label: "How to Deploy on Vercel (Beginners)" },
+      { url: "https://www.youtube.com/results?search_query=Vercel+preview+deployments+explained", label: "Vercel Preview Deployments Explained" }
+    ],
+    prompts: [],
+    projects: {
+      "ASSURE": "Deployed the ASSURE patient safety & follow-up web app as a live prototype, giving pilot users a real URL to access during testing. Open the prototype via the link.",
+      "THERMIS": "Deployed the Temperature Excursion Management prototype as a live app so pilot users could trial the new excursion-handling flow. Open the prototype via the link."
+    }
+  },
+
+  "posthog-mixpanel-google-analytics-31": {
+    howTo: "Add the analytics snippet to your pilot app and define 2–3 key events to track (e.g. 'completed onboarding', 'used core feature', 'returned next day'). Check the dashboard weekly during the pilot to see real usage trends, not just stated intentions.",
+    servesFor: "Shows what people actually do with the pilot, which often differs from what they say in interviews — essential for measuring genuine adoption and retention.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=PostHog+tutorial+for+beginners+track+events", label: "PostHog: How to Track Your First Events" },
+      { url: "https://www.youtube.com/results?search_query=Google+Analytics+4+tutorial+for+beginners", label: "Google Analytics 4: Beginner Tutorial" }
+    ],
+    prompts: [
+      { title: "AZchat GPT / Claude — define which events to measure", text: "I have a pilot of [describe the app/process]. Help me define 3-5 key events I should track with PostHog/Mixpanel to know whether the pilot is working (e.g. activation, repeat usage, drop-off). For each event, give me a clear name and what decision we'd make based on the result." },
+      { title: "Lovable / Bolt.new — add the analytics code", text: "Add the [PostHog/Mixpanel/Google Analytics] snippet to this app and create custom events for: [list the defined events]. Trigger each event at the correct point in the user flow." }
+    ],
+    projects: {}
+  },
+
+  "redcap-qualtrics-32": {
+    howTo: "Design your data collection instrument (survey or case report form) in REDCap or Qualtrics following your study's data standards, and pilot it with a small number of patients first to check for confusing questions or technical issues before wider rollout.",
+    servesFor: "Provides a clinical-research-grade data collection tool appropriate for pilots involving patients, with the audit trail and data standards needed if the project advances toward formal study status.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=REDCap+tutorial+for+beginners+create+survey", label: "REDCap: Build Your First Data Collection Instrument" },
+      { url: "https://www.youtube.com/results?search_query=Qualtrics+tutorial+for+beginners", label: "Qualtrics: Beginner Survey Tutorial" }
+    ],
+    prompts: [
+      { title: "AZchat GPT — draft the data collection instrument", text: "I need to design a data collection instrument in REDCap/Qualtrics for a pilot about [describe the clinical/project goal]. Generate a list of fields/questions organized by section, indicating the field type (text, scale, multiple choice) and whether it's required. Follow good practices for short clinical forms." },
+      { title: "Claude — review a form for clarity and bias", text: "Review this list of survey/CRF questions: [paste questions]. Flag any that are confusing, double-barreled, or could introduce bias, and suggest a clearer alternative wording for each." }
+    ],
+    projects: {}
+  },
+
+  "usertesting-maze-33": {
+    howTo: "Set up an A/B test comparing the current process/version against the pilot version, with a clear primary metric (e.g. task completion time, error rate). Run both versions with comparable groups during the pilot period and compare results.",
+    servesFor: "Gives a controlled comparison between the new pilot version and the status quo, isolating the effect of the change from other factors.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Maze+A%2FB+testing+tutorial+for+beginners", label: "Maze: How to Set Up an A/B Test" }
+    ],
+    prompts: [
+      { title: "AZchat GPT — design the A/B test", text: "I want to compare [current version] against [pilot version] of [describe the process/app]. Help me define: the main success metric, a reasonable minimum group size, and 2-3 tasks for users to complete in each version during the test in Maze." }
+    ],
+    projects: {}
+  },
+
+  "typeform-34": {
+    howTo: "Send a short satisfaction survey (Net Promoter Score plus 1–2 open questions) to all pilot participants at the end of the pilot period. Keep it under 5 questions to maximize response rate.",
+    servesFor: "Captures the pilot group's overall sentiment in a structured, comparable way — useful alongside the quantitative adoption metrics when deciding whether to scale.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Typeform+tutorial+for+beginners+create+survey", label: "Typeform: How to Create a Satisfaction Survey" }
+    ],
+    prompts: [
+      { title: "AZchat GPT / Copilot — write the post-pilot satisfaction survey", text: "Create a short post-pilot satisfaction survey (max 5 questions) for [describe the pilot]. Include one NPS question (0-10, 'How likely are you to recommend...?'), 2 rating-scale questions about specific aspects of the pilot, and 1 open-ended improvement question." }
+    ],
+    projects: {}
+  },
+
+  "tracelink-mint-evinova-35": {
+    howTo: "Reach out to the relevant partner team early (via your project sponsor) to scope a small proof-of-concept — most of these partners can stand up a limited pilot integration faster than a full implementation. Define a narrow, specific use case to test first.",
+    servesFor: "Brings in specialized capability (track-and-trace, biosample platforms, clinical trial tech) that would take Alexion a long time to build in-house, scoped down to a testable pilot.",
+    tutorial: [
+      { url: "https://www.youtube.com/results?search_query=Tracelink+platform+overview", label: "Tracelink: Platform Overview" },
+      { url: "https://www.youtube.com/results?search_query=Evinova+platform+overview", label: "Evinova: Platform Overview" }
+    ],
+    prompts: [
+      { title: "AZchat GPT — prepare the proof-of-concept scope", text: "We're going to explore a collaboration with [Tracelink / MINT / Evinova] for [describe the use case]. Help me draft a 1-page summary including: the problem to solve, the minimal scope of the proof-of-concept (what to include and exclude), the data that would be shared, and 3 key questions for the first meeting with the partner." }
+    ],
+    projects: {}
+  },
+
+  "infovision-41": {
+    howTo: "Email Nandita Sen (Nandita.Sen@infovision.com) or Shashikiran T (Shashikiran.Tanjore@infovision.com) to kick off a request. Share your research objective (e.g. your Accelerator Innovation deck), scope (therapy area, geography, language, stakeholders), and set up a kick-off meeting to align on requirements, timelines, and credits. Agree on interim and final presentation dates before work begins.",
+    servesFor: "Brings in a dedicated external research partner for deeper, structured analysis that goes beyond what a project team can do alone — useful when a project needs rigorous category/competitive context or a formal evaluation of which features matter most.",
+    tutorial: [],
+    prompts: [
+      { title: "Claude — draft the research brief before contacting Infovision", text: "I want to commission research from Infovision for my accelerator project: [describe your project]. Help me draft a 1-page research brief covering: objective, scope (therapy area, geography, language, stakeholders), the specific question(s) I need answered, and whether this looks like a 'normal' (2-3 week) or 'complex' (4-6 week) request based on what they offer." }
+    ],
+    projects: {}
+  },
+
+  "legal-compliance-42": {
+    howTo: "If your team plans to run testing activities with patients (interviews, surveys, etc.), notify the compliance team as soon as you make that decision so they can support you with the registration process. As you finish designing your solutions and experiments, reach out to Eric Rogers (eric.rogers@alexion.com) and Daphna Patishi Pryluk (daphna.patishipryluk@astrazeneca.com) from Compliance, and Kristin Cleary (Kristin.Cleary@alexion.com) from Legal, for a quick review before you begin testing. You can ask them to join your planning calls if helpful.",
+    servesFor: "Ensures that any testing involving patients, HCPs, or employees follows the right compliance and legal process from the start — avoiding rework or delays later, and protecting both participants and the project.",
+    tutorial: [],
+    prompts: [
+      { title: "Claude — prepare for your compliance/legal review call", text: "I'm about to request a legal/compliance review for a testing activity: [describe what you're testing and with whom — patients, HCPs, employees]. Help me prepare a short summary covering: who we're testing with, what method (interview, survey, prototype test), what data we'll collect, and any draft materials (consent language, survey questions) I should have ready to share with Compliance and Legal before the call." }
+    ],
+    projects: {}
+  }
+
+};
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---- Clickable use-case prototypes ----
+   Maps a use-case / project name (must match the tag text exactly) to a live
+   prototype or reference link. Add more entries here as prototypes are shared. */
+var USE_CASE_LINKS = {
+  "ASSURE": "https://v0-assure-webapp-design.vercel.app/",
+  "ClarityMed": "https://clarity-med-forge.lovable.app/",
+  "BiomarkIQ": "https://claude.ai/public/artifacts/df05e03e-8173-4ec2-8a2e-1ddf5fa2208a",
+  "RARE ASSIST": "https://rarea.treolab.net/",
+  "ClinSight": "https://rstudio-connect.seml.scp.astrazeneca.net/connect/#/apps/38662a7f-9872-405a-a07d-4221a4cd17c6/content-view",
+  "THERMIS": "https://teams.microsoft.com/l/message/19:010685ad-eeb6-45ca-aa8e-33ff926f93a7_06e2b9ef-93e4-4e2b-b33d-a17ff2fc318d@unq.gbl.spaces/1782400697263?context=%7B%22contextType%22%3A%22chat%22%7D"
+};
+
+function linkifyUseCaseTags(){
+  // Only the tools that actually built the prototypes (Vercel, Lovable) get
+  // clickable use-case links — not every card that happens to list the project.
+  var cards = document.querySelectorAll('[data-tool-id="vercel-29"], [data-tool-id="lovable-bolt-new-28"], [data-tool-id="claude-36"]');
+  cards.forEach(function(card){
+    card.querySelectorAll('span.use-case-tag').forEach(function(tag){
+      var name = (tag.textContent || '').trim();
+      var url = USE_CASE_LINKS[name];
+      if(!url) return;
+      var a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.className = 'use-case-tag use-case-tag--link';
+      a.title = 'Open the ' + name + ' prototype';
+      a.innerHTML = escapeHtml(name) + ' \u2197';
+      // don't let the click also toggle the parent tool card
+      a.addEventListener('click', function(e){ e.stopPropagation(); });
+      tag.replaceWith(a);
+    });
+  });
+}
+document.addEventListener('DOMContentLoaded', linkifyUseCaseTags);
+
+function renderDetail(toolId){
+  var data = TOOL_DETAILS[toolId];
+  if(!data) return '<p class="tool-detail-text">Details coming soon.</p>';
+  var html = '';
+  html += '<div class="tool-detail-block">';
+  html += '<p class="tool-detail-label">How to use it for testing</p>';
+  html += '<p class="tool-detail-text">' + data.howTo + '</p>';
+  html += '</div>';
+  html += '<div class="tool-detail-block">';
+  html += '<p class="tool-detail-label">What it serves for</p>';
+  html += '<p class="tool-detail-text">' + data.servesFor + '</p>';
+  html += '</div>';
+  if(data.tutorial && data.tutorial.length){
+    html += '<div class="tool-detail-block">';
+    html += '<p class="tool-detail-label">Video tutorials</p>';
+    data.tutorial.forEach(function(t){
+      html += '<a class="tutorial-link" style="margin-right:8px; margin-bottom:8px;" href="' + t.url + '" target="_blank" rel="noopener noreferrer">\u25B6 ' + escapeHtml(t.label) + '</a>';
+    });
+    html += '</div>';
+  }
+  if(data.prompts && data.prompts.length){
+    html += '<div class="tool-detail-block">';
+    html += '<p class="tool-detail-label">Ready-to-use AI prompts</p>';
+    data.prompts.forEach(function(p){
+      html += '<div class="prompt-block">';
+      html += '<p class="prompt-label">' + escapeHtml(p.title) + '</p>';
+      html += escapeHtml(p.text);
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  var projectKeys = Object.keys(data.projects || {});
+  if(projectKeys.length){
+    var protoTool = (toolId === 'vercel-29' || toolId === 'lovable-bolt-new-28' || toolId === 'claude-36');
+    html += '<div class="tool-detail-block">';
+    html += '<p class="tool-detail-label">How accelerator projects used it</p>';
+    projectKeys.forEach(function(p){
+      html += '<div class="project-usage">';
+      var pUrl = (protoTool && typeof USE_CASE_LINKS !== 'undefined') ? USE_CASE_LINKS[p] : null;
+      if(pUrl){
+        html += '<p class="project-usage-name"><a class="project-usage-link" href="' + pUrl + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(p) + ' \u2197</a></p>';
+      } else {
+        html += '<p class="project-usage-name">' + escapeHtml(p) + '</p>';
+      }
+      html += '<p class="project-usage-text">' + escapeHtml(data.projects[p]) + '</p>';
+      html += '</div>';
+    });
+    html += '</div>';
+  }
+  return html;
+}
+
+function toggleTool(card){
+  var toolId = card.getAttribute('data-tool-id');
+  var detail = card.querySelector('.tool-detail');
+  var isExpanded = card.classList.contains('expanded');
+
+  if(isExpanded){
+    card.classList.remove('expanded');
+    return;
+  }
+
+  if(!detail.dataset.rendered){
+    detail.innerHTML = renderDetail(toolId);
+    detail.dataset.rendered = 'true';
+  }
+  card.classList.add('expanded');
+}
+
+document.addEventListener('click', function(e){
+  var detail = e.target.closest('.tool-detail');
+  var card = e.target.closest('.tool-card');
+  if(detail && card && card.classList.contains('expanded')){
+    e.stopPropagation();
+  }
+}, true);
+
+// Smooth scroll navigation
+document.querySelectorAll('[data-scroll]').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    var target = btn.getAttribute('data-scroll');
+    if(target === 'top'){
+      window.scrollTo({top:0, behavior:'smooth'});
+    } else {
+      var el = document.getElementById(target);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    document.querySelectorAll('.topnav button').forEach(function(b){ b.classList.remove('active'); });
+    var navBtn = document.querySelector('.topnav button[data-scroll="'+target+'"]');
+    if(navBtn) navBtn.classList.add('active');
+
+    // Update the URL so this stage is shareable / bookmarkable
+    var newHash = (target === 'top') ? ' ' : '#' + target;
+    if(history.replaceState){
+      history.replaceState(null, '', (target === 'top') ? location.pathname + location.search : newHash);
+    } else {
+      location.hash = (target === 'top') ? '' : target;
+    }
+  });
+});
+
+// Deep-linking: if the page is opened with a #hash, jump to that stage on load
+window.addEventListener('DOMContentLoaded', function(){
+  var hash = (location.hash || '').replace('#','');
+  if(!hash) return;
+  var el = document.getElementById(hash);
+  if(el){
+    // wait a tick so layout is ready, then scroll
+    setTimeout(function(){
+      el.scrollIntoView({behavior:'auto', block:'start'});
+      document.querySelectorAll('.topnav button').forEach(function(b){ b.classList.remove('active'); });
+      var navBtn = document.querySelector('.topnav button[data-scroll="'+hash+'"]');
+      if(navBtn) navBtn.classList.add('active');
+    }, 60);
+  }
+});
+
+// Search + type filter
+var searchInput = document.getElementById('searchInput');
+var typeFilters = document.querySelectorAll('#typeFilters .pill');
+var activeType = 'all';
+
+function applyFilters(){
+  var query = searchInput.value.trim().toLowerCase();
+  var anyVisible = false;
+
+  document.querySelectorAll('.lane').forEach(function(lane){
+    var laneType = lane.getAttribute('data-type');
+    var laneVisible = false;
+
+    lane.querySelectorAll('.category').forEach(function(cat){
+      var catVisible = false;
+      cat.querySelectorAll('.tool-card').forEach(function(card){
+        var matchesType = (activeType === 'all') || (laneType === activeType);
+        var matchesQuery = !query || card.getAttribute('data-name').indexOf(query) !== -1;
+        var visible = matchesType && matchesQuery;
+        card.classList.toggle('hidden', !visible);
+        if(visible){ catVisible = true; laneVisible = true; anyVisible = true; }
+      });
+      cat.style.display = catVisible ? '' : 'none';
+    });
+
+    lane.style.display = laneVisible ? '' : 'none';
+  });
+
+  document.getElementById('emptyState').style.display = anyVisible ? 'none' : 'block';
+}
+
+searchInput.addEventListener('input', applyFilters);
+typeFilters.forEach(function(pill){
+  pill.addEventListener('click', function(){
+    typeFilters.forEach(function(p){ p.classList.remove('active'); });
+    pill.classList.add('active');
+    activeType = pill.getAttribute('data-type');
+    applyFilters();
+  });
+});
+
+// Highlight nav on scroll
+var sections = ['discovery','validation','cross-functional','how-others-test'].map(function(id){ return document.getElementById(id); });
+window.addEventListener('scroll', function(){
+  var scrollPos = window.scrollY + 120;
+  var current = 'top';
+  sections.forEach(function(sec){
+    if(sec && sec.offsetTop <= scrollPos){ current = sec.id; }
+  });
+  document.querySelectorAll('.topnav button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-scroll') === current);
+  });
+});
+</script>
+
+</body>
+</html>
